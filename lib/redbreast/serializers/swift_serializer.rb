@@ -5,6 +5,7 @@ module Redbreast
     # Used to save swift files
     class Swift < Base
       include Helper::General
+      include Helper::AccessModifier
       SPACER = "    "
 
       def save(output_source_path:, template_generator:, generate_colors:)
@@ -30,7 +31,7 @@ module Redbreast
           names_new_enum = []
           new_enum_name = enum_name
 
-          text += "\n" + spacing + 'public enum ' + upper_camel_case(enum_name) + ' {'
+          text += "\n" + spacing + access_prefix + 'enum ' + upper_camel_case(enum_name) + ' {'
           names_new, names_new_enum = separate_variables_from_folders(names: names, enum_name: enum_name, new_enum_name: new_enum_name, names_new_enum: names_new_enum, names_new: names_new)
 
           if !names_new_enum.empty? && new_enum_name == enum_name
@@ -53,7 +54,7 @@ module Redbreast
         text = 'extension ' + extended_class + " {"
         return text if app_name.nil? || app_name.empty?
 
-        text = 'public extension ' + extended_class + " {\n"
+        text = access_prefix + 'extension ' + extended_class + " {\n"
         text + SPACER + "enum " + app_name + " {}\n}\n\nextension " + extended_class + '.' + app_name + " {"
 
       end

@@ -111,6 +111,40 @@ and if you are using two or more languages:
 :app_name: MyProject
 ```
 
+### Access modifier
+
+By default, all generated Swift and SwiftUI code is `public`. If you work in a modularised project or an SDK and don't want your assets to be visible outside the module or package, set `:accessModifier` on a bundle in `.redbreast.yml`:
+
+```yml
+---
+:bundles:
+- :language: swift
+  :name: main
+  :reference: ".main"
+  :accessModifier: internal
+  :assetsSearchPath: "MyProject/**/*.xcassets"
+  :outputSourcePathImages: "./MyProject/Common/Extensions/UIImage+Redbreast.swift"
+:app_name: MyProject
+```
+
+Supported values:
+
+| Value | Generated code |
+|---|---|
+| `public` | `public static var ...` (default when the key is not set) |
+| `package` | `package static var ...` |
+| `internal` | `internal static var ...` |
+| `none` | `static var ...` (no modifier, which Swift treats as internal) |
+| `private` | `private static var ...` |
+| `fileprivate` | `fileprivate static var ...` |
+
+The modifier is applied to the generated extension, namespace enums and properties. The framework import follows it: `public import` for `public`, `package import` for `package` and a plain `import` otherwise. Any other value stops `redbreast generate` with an error.
+
+Notes:
+
+* The option is ignored for Objective-C bundles.
+* Generated tests can't access `private` and `fileprivate` assets, so don't set the test output paths for bundles that use them.
+
 ### Generate
 
 When you finish creating `.redbreast.yml` file,  run `redbreast generate` and all needed files will be generated.
